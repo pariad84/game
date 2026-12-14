@@ -1181,6 +1181,13 @@
   let pointerActive = false;
   let pointerOffsetX = 0;
   let pointerOffsetY = 0;
+  let touchDownTime = 0;
+  let touchDownX = 0;
+  let touchDownY = 0;
+  let touchMoved = false;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
 
   const sim = {
     player: { x: W / 2, y: H - 78, tilt: 0 },
@@ -1271,6 +1278,8 @@
     const s = store.get();
     const jet = JETS[s.selectedJet] || JETS.falcon;
 
+    lastTapTime = 0;
+    touchMoved = false;
     sim.player.x = W / 2;
     sim.player.y = H - 78;
     sim.player.tilt = 0;
@@ -2014,7 +2023,7 @@
               class: 'controls-hint',
               children: [
                 '이동: ', h({ tag: 'span', class: 'kbd', text: 'WASD / 방향키 / 드래그' }),
-                ' · 폭탄: ', h({ tag: 'span', class: 'kbd', text: 'Space / X' }),
+                ' · 폭탄: ', h({ tag: 'span', class: 'kbd', text: 'Space / X / 더블터치' }),
                 ' · 일시정지: ', h({ tag: 'span', class: 'kbd', text: 'P' })
               ]
             })
@@ -2235,8 +2244,21 @@
             const rect = refs.stage.getBoundingClientRect();
             const px = (e.clientX - rect.left) / scaleX;
             const py = (e.clientY - rect.top) / scaleY;
-            // Smooth relative drag on touch, direct follow on mouse
+            // Smooth relative drag on touch + double-tap to fire EMP bomb
             if (e.pointerType === 'touch') {
+              const now = performance.now();
+              const dtTap = now - lastTapTime;
+              const distTap = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+              if (dtTap > 0 && dtTap < 320 && distTap < 64) {
+                useBomb();
+                lastTapTime = 0;
+                touchMoved = true;
+              } else {
+                touchDownTime = now;
+                touchDownX = e.clientX;
+                touchDownY = e.clientY;
+                touchMoved = false;
+              }
               pointerOffsetX = sim.player.x - px;
               pointerOffsetY = sim.player.y - py;
             } else {
@@ -2249,6 +2271,11 @@
           pointermove: (e) => {
             if (store.get().mode !== 'playing') return;
             if (e.pointerType === 'touch' && !pointerActive) return;
+            if (e.pointerType === 'touch' && !touchMoved) {
+              if (Math.hypot(e.clientX - touchDownX, e.clientY - touchDownY) > 18) {
+                touchMoved = true;
+              }
+            }
             const rect = refs.stage.getBoundingClientRect();
             const px = (e.clientX - rect.left) / scaleX + pointerOffsetX;
             const py = (e.clientY - rect.top) / scaleY + pointerOffsetY;
@@ -2257,8 +2284,18 @@
             sim.player.y = Math.max(44, Math.min(H - 30, py));
             sim.player.tilt = Math.max(-14, Math.min(14, (sim.player.x - prevX) * 1.4));
           },
-          pointerup: () => { pointerActive = false; },
-          pointercancel: () => { pointerActive = false; }
+          pointerup: (e) => {
+            if (e.pointerType === 'touch' && !touchMoved && (performance.now() - touchDownTime) < 260) {
+              lastTapTime = performance.now();
+              lastTapX = e.clientX;
+              lastTapY = e.clientY;
+            }
+            pointerActive = false;
+          },
+          pointercancel: () => {
+            pointerActive = false;
+            touchMoved = true;
+          }
         },
         children: [
           h({ tag: 'div', class: 'sky-grid' }),
