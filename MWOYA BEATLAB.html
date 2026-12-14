@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>MWOYA BEATLAB — 16스텝 미니 비트 시퀀서</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(15, 23, 42, 0.9);
+    --panel-2: rgba(30, 41, 59, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --pink: #f43f5e;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+    --orange: #fb923c;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #111f3c 0%, #070b14 70%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 16px 12px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #fff 10%, #38bdf8 55%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ver-pill {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan);
+  }
+
+  .brand-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  /* Mini Live Visualizer */
+  .viz-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 28px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  .viz-bar {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #38bdf8, #a78bfa);
+    transition: height 0.08s ease-out;
+  }
+
+  /* Transport Controls */
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 112px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-play.playing {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+  }
+
+  .btn-play:active { transform: scale(0.96); }
+
+  .btn-soft {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-soft:hover {
+    background: rgba(51, 65, 85, 0.9);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .bpm-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 180px;
+    background: rgba(2, 6, 23, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+
+  .bpm-label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--cyan);
+    min-width: 66px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bpm-slider {
+    flex: 1;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+
+  .preset-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.6);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-chip:hover {
+    color: #fff;
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .preset-chip.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* Sequencer Grid */
+  .seq-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .seq-inner {
+    min-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .step-header {
+    display: grid;
+    grid-template-columns: 92px repeat(16, minmax(28px, 1fr));
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+
+  .step-num {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--muted);
+    padding: 3px 0;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-num.beat-start {
+    color: #e2e8f0;
+  }
+
+  .step-num.current {
+    background: rgba(56, 189, 248, 0.25);
+    color: var(--cyan);
+  }
+
+  .track-row {
+    display: grid;
+    grid-template-columns: 92px repeat(16, minmax(28px, 1fr));
+    gap: 5px;
+    align-items: center;
+  }
+
+  .track-btn {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    height: 38px;
+    padding: 0 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0f172a;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .track-btn:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .track-btn.muted {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .track-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .pad {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    background: rgba(30, 41, 59, 0.52);
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+  }
+
+  .pad.beat-group {
+    background: rgba(30, 41, 59, 0.8);
+  }
+
+  .pad:active {
+    transform: scale(0.92);
+  }
+
+  .pad.on {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: var(--pad-color, #38bdf8);
+    box-shadow: 0 0 12px var(--pad-glow, rgba(56, 189, 248, 0.55));
+  }
+
+  .pad.playing {
+    border-color: #ffffff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+  }
+
+  .pad.on.playing {
+    transform: scale(1.06);
+    filter: brightness(1.22);
+    box-shadow: 0 0 18px var(--pad-glow, rgba(56, 189, 248, 0.9));
+  }
+
+  .tip-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/gh/pariad84/mwoya.js@v2.0.0/mwoya.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/pariad84/mwoya.js@v2.0.0/plugins/mwoya.store.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  mw.use({ plugin: mwoyaStore });
+  const { h, render } = mw;
+
+  const STEPS = 16;
+  const STORAGE_KEY = 'mwoya_beatlab_v1';
+
+  const TRACKS = [
+    { id: 'kick',  label: 'KICK',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 0.65)' },
+    { id: 'snare', label: 'SNARE', color: '#fb923c', glow: 'rgba(251, 146, 60, 0.65)' },
+    { id: 'hat',   label: 'HIHAT', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.6)' },
+    { id: 'clap',  label: 'CLAP',  color: '#34d399', glow: 'rgba(52, 211, 153, 0.6)' },
+    { id: 'bass',  label: 'BASS',  color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.65)' },
+    { id: 'lead',  label: 'SYNTH', color: '#a78bfa', glow: 'rgba(167, 139, 250, 0.68)' }
+  ];
+
+  // Musical C-minor pentatonic scale frequencies for melodic bass & synth steps
+  const BASS_NOTES = [65.41, 65.41, 77.78, 65.41, 87.31, 87.31, 98.00, 77.78, 65.41, 65.41, 77.78, 98.00, 116.54, 98.00, 87.31, 77.78];
+  const LEAD_NOTES = [523.25, 622.25, 698.46, 783.99, 932.33, 783.99, 698.46, 622.25, 523.25, 622.25, 783.99, 932.33, 1046.50, 932.33, 783.99, 698.46];
+
+  const PRESETS = {
+    synthwave: {
+      name: '신스웨이브',
+      bpm: 112,
+      grid: {
+        kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
+        clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        bass:  [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+        lead:  [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,1,0]
+      }
+    },
+    lofi: {
+      name: '로파이 칠',
+      bpm: 84,
+      grid: {
+        kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+        hat:   [1,0,1,1, 1,0,1,0, 1,0,1,1, 1,0,1,0],
+        clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+        bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,1,0,0],
+        lead:  [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,0,1,0]
+      }
+    },
+    house: {
+      name: '하우스 그루브',
+      bpm: 124,
+      grid: {
+        kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+        snare: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+        hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+        clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        bass:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0],
+        lead:  [0,0,1,0, 0,1,0,0, 1,0,0,1, 0,0,1,0]
+      }
+    },
+    trap: {
+      name: '트랩 비트',
+      bpm: 136,
+      grid: {
+        kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
+        snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+        hat:   [1,1,1,0, 1,1,1,1, 1,0,1,1, 1,1,1,1],
+        clap:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
+        bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+        lead:  [1,0,0,0, 0,1,0,0, 0,0,0,1, 0,0,1,0]
+      }
+    }
+  };
+
+  function cloneGrid(g) {
+    const out = {};
+    for (const t of TRACKS) out[t.id] = [...(g[t.id] || Array(STEPS).fill(0))];
+    return out;
+  }
+
+  function loadInitial() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.grid && typeof parsed.bpm === 'number') {
+          return {
+            bpm: Math.max(70, Math.min(165, parsed.bpm)),
+            preset: parsed.preset || 'custom',
+            grid: cloneGrid(parsed.grid)
+          };
+        }
+      }
+    } catch {
+      // Ignore storage failures
+    }
+    return {
+      bpm: PRESETS.synthwave.bpm,
+      preset: 'synthwave',
+      grid: cloneGrid(PRESETS.synthwave.grid)
+    };
+  }
+
+  function saveState(bpm, preset, grid) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ bpm, preset, grid }));
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  const init = loadInitial();
+  const store = mw.store.create({
+    initial: {
+      playing: false,
+      step: -1,
+      bpm: init.bpm,
+      preset: init.preset,
+      muted: Object.fromEntries(TRACKS.map((t) => [t.id, false])),
+      grid: init.grid
+    }
+  });
+
+  // =========================================================================
+  // Web Audio Synthesizer Engine (Zero External Files)
+  // =========================================================================
+  const synth = (() => {
+    let ctx = null;
+    function ensure() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function kick(c, t) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+      g.gain.setValueAtTime(0.85, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.25);
+    }
+
+    function noiseBurst(c, t, dur, filterType, freq, gainVal) {
+      const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(freq, t);
+      const g = c.createGain();
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(c.destination);
+      src.start(t);
+    }
+
+    function snare(c, t) {
+      noiseBurst(c, t, 0.15, 'highpass', 1100, 0.36);
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(195, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.08);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.11);
+    }
+
+    function hat(c, t) {
+      noiseBurst(c, t, 0.055, 'highpass', 6500, 0.2);
+    }
+
+    function clap(c, t) {
+      noiseBurst(c, t, 0.035, 'bandpass', 1800, 0.28);
+      noiseBurst(c, t + 0.014, 0.09, 'bandpass', 1600, 0.26);
+    }
+
+    function bass(c, t, stepIdx) {
+      const freq = BASS_NOTES[stepIdx % BASS_NOTES.length];
+      const osc = c.createOscillator();
+      const filter = c.createBiquadFilter();
+      const g = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(520, t);
+      filter.frequency.exponentialRampToValueAtTime(140, t + 0.18);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.21);
+    }
+
+    function lead(c, t, stepIdx) {
+      const freq = LEAD_NOTES[stepIdx % LEAD_NOTES.length];
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
+
+    return {
+      unlock: () => ensure(),
+      trigger: (trackId, stepIdx) => {
+        const c = ensure();
+        if (!c) return;
+        const t = c.currentTime;
+        if (trackId === 'kick') kick(c, t);
+        else if (trackId === 'snare') snare(c, t);
+        else if (trackId === 'hat') hat(c, t);
+        else if (trackId === 'clap') clap(c, t);
+        else if (trackId === 'bass') bass(c, t, stepIdx);
+        else if (trackId === 'lead') lead(c, t, stepIdx);
+      }
+    };
+  })();
+
+  // =========================================================================
+  // Sequencer Timer & Actions
+  // =========================================================================
+  const padMap = new Map(); // "trackId:step" -> button element
+  const stepNumEls = [];
+  const vizBars = [];
+  let timerId = null;
+
+  function pulseVisualizer(activeCount) {
+    for (let i = 0; i < vizBars.length; i++) {
+      const el = vizBars[i];
+      if (!el) continue;
+      const hPx = activeCount > 0 ? Math.min(22, 4 + Math.round(Math.random() * activeCount * 4.5)) : 4;
+      el.style.height = `${hPx}px`;
+    }
+  }
+
+  function scheduleTick() {
+    clearTimeout(timerId);
+    const s = store.get();
+    if (!s.playing) return;
+    const nextStep = (s.step + 1) % STEPS;
+    store.set({ step: nextStep });
+
+    let hits = 0;
+    for (const tr of TRACKS) {
+      if (!s.muted[tr.id] && s.grid[tr.id][nextStep]) {
+        synth.trigger(tr.id, nextStep);
+        hits += 1;
+      }
+    }
+    pulseVisualizer(hits);
+
+    const stepMs = (60 / store.get().bpm / 4) * 1000;
+    timerId = setTimeout(scheduleTick, stepMs);
+  }
+
+  function togglePlay() {
+    synth.unlock();
+    const s = store.get();
+    if (s.playing) {
+      clearTimeout(timerId);
+      timerId = null;
+      store.set({ playing: false, step: -1 });
+      pulseVisualizer(0);
+    } else {
+      store.set({ playing: true, step: -1 });
+      scheduleTick();
+    }
+  }
+
+  function togglePad(trackId, stepIdx) {
+    synth.unlock();
+    const s = store.get();
+    const nextGrid = cloneGrid(s.grid);
+    const nextVal = nextGrid[trackId][stepIdx] ? 0 : 1;
+    nextGrid[trackId][stepIdx] = nextVal;
+    if (nextVal && !s.playing && !s.muted[trackId]) {
+      synth.trigger(trackId, stepIdx);
+      pulseVisualizer(2);
+      setTimeout(() => { if (!store.get().playing) pulseVisualizer(0); }, 160);
+    }
+    store.set({ grid: nextGrid, preset: 'custom' });
+    saveState(s.bpm, 'custom', nextGrid);
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    synth.unlock();
+    const g = cloneGrid(p.grid);
+    store.set({ bpm: p.bpm, preset: key, grid: g });
+    saveState(p.bpm, key, g);
+  }
+
+  function randomizeGrid() {
+    synth.unlock();
+    const nextGrid = {};
+    for (const t of TRACKS) {
+      nextGrid[t.id] = Array.from({ length: STEPS }, (_, i) => {
+        if (t.id === 'kick') return (i % 4 === 0 ? 1 : (Math.random() < 0.18 ? 1 : 0));
+        if (t.id === 'snare') return (i === 4 || i === 12 ? 1 : (Math.random() < 0.1 ? 1 : 0));
+        if (t.id === 'hat') return Math.random() < 0.55 ? 1 : 0;
+        if (t.id === 'clap') return (i === 4 || i === 12) && Math.random() < 0.7 ? 1 : 0;
+        if (t.id === 'bass') return Math.random() < 0.35 ? 1 : 0;
+        return Math.random() < 0.28 ? 1 : 0;
+      });
+    }
+    const bpm = store.get().bpm;
+    store.set({ grid: nextGrid, preset: 'custom' });
+    saveState(bpm, 'custom', nextGrid);
+  }
+
+  function clearGrid() {
+    const empty = {};
+    for (const t of TRACKS) empty[t.id] = Array(STEPS).fill(0);
+    const bpm = store.get().bpm;
+    store.set({ grid: empty, preset: 'custom' });
+    saveState(bpm, 'custom', empty);
+  }
+
+  function toggleTrackMute(trackId) {
+    const s = store.get();
+    store.set({ muted: { ...s.muted, [trackId]: !s.muted[trackId] } });
+  }
+
+  // =========================================================================
+  // UI Assembly (Showcasing mwoya.js delegate + classToggle + store.watch)
+  // =========================================================================
+  function syncPads(grid) {
+    for (const tr of TRACKS) {
+      const row = grid[tr.id];
+      for (let i = 0; i < STEPS; i++) {
+        const el = padMap.get(`${tr.id}:${i}`);
+        if (el) render({ target: el, classToggle: { on: Boolean(row[i]) } });
+      }
+    }
+  }
+
+  function syncPlayhead(step, prevStep) {
+    if (prevStep >= 0 && prevStep < STEPS) {
+      if (stepNumEls[prevStep]) render({ target: stepNumEls[prevStep], classToggle: { current: false } });
+      for (const tr of TRACKS) {
+        const el = padMap.get(`${tr.id}:${prevStep}`);
+        if (el) render({ target: el, classToggle: { playing: false } });
+      }
+    }
+    if (step >= 0 && step < STEPS) {
+      if (stepNumEls[step]) render({ target: stepNumEls[step], classToggle: { current: true } });
+      for (const tr of TRACKS) {
+        const el = padMap.get(`${tr.id}:${step}`);
+        if (el) render({ target: el, classToggle: { playing: true } });
+      }
+    }
+  }
+
+  const root = h({
+    tag: 'div',
+    class: 'wrap',
+    ref: () => {
+      const unsubGrid = store.watch((s) => s.grid, (g) => syncPads(g), { immediate: true });
+      const unsubStep = store.watch((s) => s.step, (next, prev) => syncPlayhead(next, prev));
+      const onKey = (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          togglePlay();
+        }
+      };
+      window.addEventListener('keydown', onKey);
+      return () => {
+        clearTimeout(timerId);
+        unsubGrid();
+        unsubStep();
+        window.removeEventListener('keydown', onKey);
+      };
+    },
+    children: [
+      // Header + Live Visualizer
+      h({
+        tag: 'header',
+        class: 'top-bar',
+        children: [
+          h({
+            tag: 'div',
+            class: 'brand',
+            children: [
+              h({
+                tag: 'div',
+                class: 'brand-row',
+                children: [
+                  h({ tag: 'h1', text: 'MWOYA BEATLAB' }),
+                  h({ tag: 'span', class: 'ver-pill', text: `mwoya.js v${mw.version}` })
+                ]
+              }),
+              h({ tag: 'div', class: 'brand-sub', text: '16스텝 웹 신스 드럼 머신 · delegate 이벤트 위임 데모' })
+            ]
+          }),
+          h({
+            tag: 'div',
+            class: 'viz-bars',
+            'aria-hidden': 'true',
+            children: Array.from({ length: 8 }, (_, idx) => h({
+              tag: 'div',
+              class: 'viz-bar',
+              ref: (n) => { vizBars[idx] = n; }
+            }))
+          })
+        ]
+      }),
+
+      // Transport & Presets
+      h({
+        tag: 'section',
+        class: 'controls-card',
+        children: [
+          h({
+            tag: 'div',
+            class: 'transport-row',
+            children: [
+              h({
+                tag: 'button',
+                type: 'button',
+                class: 'btn-play',
+                ref: (el) => store.watch((s) => s.playing, (on) => {
+                  el.textContent = on ? '⏹ 정지' : '▶ 재생';
+                  render({ target: el, classToggle: { playing: on } });
+                }, { immediate: true }),
+                event: { click: togglePlay }
+              }),
+              h({
+                tag: 'div',
+                class: 'bpm-box',
+                children: [
+                  h({
+                    tag: 'span',
+                    class: 'bpm-label',
+                    ref: (el) => store.watch((s) => s.bpm, (b) => { el.textContent = `${b} BPM`; }, { immediate: true })
+                  }),
+                  h({
+                    tag: 'input',
+                    type: 'range',
+                    class: 'bpm-slider',
+                    min: '70',
+                    max: '165',
+                    'aria-label': 'BPM 속도 조절',
+                    ref: (el) => store.watch((s) => s.bpm, (b) => { el.value = String(b); }, { immediate: true }),
+                    event: {
+                      input: (e) => {
+                        const bpm = Number(e.target.value);
+                        const s = store.get();
+                        store.set({ bpm });
+                        saveState(bpm, s.preset, s.grid);
+                      }
+                    }
+                  })
+                ]
+              }),
+              h({ tag: 'button', type: 'button', class: 'btn-soft', text: '🎲 랜덤', event: { click: randomizeGrid } }),
+              h({ tag: 'button', type: 'button', class: 'btn-soft', text: '초기화', event: { click: clearGrid } })
+            ]
+          }),
+          h({
+            tag: 'div',
+            class: 'preset-row',
+            children: [
+              h({ tag: 'span', class: 'preset-label', text: '프리셋:' }),
+              ...Object.entries(PRESETS).map(([key, p]) => h({
+                tag: 'button',
+                type: 'button',
+                class: 'preset-chip',
+                text: p.name,
+                ref: (el) => store.watch(
+                  (s) => s.preset === key,
+                  (active) => render({ target: el, classToggle: { active } }),
+                  { immediate: true }
+                ),
+                event: { click: () => applyPreset(key) }
+              }))
+            ]
+          })
+        ]
+      }),
+
+      // 6x16 Sequencer Grid with SINGLE delegate handler!
+      h({
+        tag: 'main',
+        class: 'seq-card',
+        children: [
+          h({
+            tag: 'div',
+            class: 'seq-inner',
+            // One delegated click handler manages all 96 pads + 6 track mute buttons
+            delegate: {
+              'click .pad': (e, btn) => {
+                const trackId = btn.dataset.track;
+                const stepIdx = Number(btn.dataset.step);
+                if (trackId && !Number.isNaN(stepIdx)) togglePad(trackId, stepIdx);
+              },
+              'click .track-btn': (e, btn) => {
+                const trackId = btn.dataset.track;
+                if (trackId) toggleTrackMute(trackId);
+              }
+            },
+            children: [
+              // Step numbers header
+              h({
+                tag: 'div',
+                class: 'step-header',
+                children: [
+                  h({ tag: 'div', class: 'step-num', text: 'TRACK' }),
+                  ...Array.from({ length: STEPS }, (_, i) => h({
+                    tag: 'div',
+                    class: i % 4 === 0 ? 'step-num beat-start' : 'step-num',
+                    text: String(i + 1),
+                    ref: (n) => { stepNumEls[i] = n; }
+                  }))
+                ]
+              }),
+              // 6 Instrument rows
+              ...TRACKS.map((tr) => h({
+                tag: 'div',
+                class: 'track-row',
+                children: [
+                  h({
+                    tag: 'button',
+                    type: 'button',
+                    class: 'track-btn',
+                    'data-track': tr.id,
+                    title: `${tr.label} 음소거 토글`,
+                    ref: (el) => store.watch(
+                      (s) => Boolean(s.muted[tr.id]),
+                      (muted) => render({ target: el, classToggle: { muted } }),
+                      { immediate: true }
+                    ),
+                    children: [
+                      h({ tag: 'span', text: tr.label }),
+                      h({ tag: 'span', class: 'track-dot', style: { background: tr.color } })
+                    ]
+                  }),
+                  ...Array.from({ length: STEPS }, (_, i) => h({
+                    tag: 'button',
+                    type: 'button',
+                    class: Math.floor(i / 4) % 2 === 0 ? 'pad beat-group' : 'pad',
+                    'data-track': tr.id,
+                    'data-step': String(i),
+                    'aria-label': `${tr.label} ${i + 1}번 스텝`,
+                    style: { '--pad-color': tr.color, '--pad-glow': tr.glow },
+                    ref: (n) => { padMap.set(`${tr.id}:${i}`, n); }
+                  }))
+                ]
+              }))
+            ]
+          })
+        ]
+      }),
+
+      h({
+        tag: 'footer',
+        class: 'tip-bar',
+        children: [
+          h({ tag: 'span', text: '팁: 왼쪽 악기 이름을 누르면 해당 트랙만 음소거됩니다 · Space로 재생/정지' }),
+          h({ tag: 'span', text: '96개 패드 단일 delegate 처리 · Web Audio 신스 엔진' })
+        ]
+      })
+    ]
+  });
+
+  window.addEventListener('load', () => {
+    render({ target: document.getElementById('app'), children: root });
+    syncPads(store.get().grid);
+  });
+})();
+</script>
+</body>
+</html>
