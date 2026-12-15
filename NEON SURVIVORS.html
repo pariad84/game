@@ -952,8 +952,8 @@
           bolts: [],
           novas: [],
           spawnTimer: 0,
-          ringTimer: 85,
-          eliteTimer: 70,
+          ringTimer: 48,
+          eliteTimer: 55,
           nextBossIdx: 0,
           endlessBossTimer: 90,
           bossDefeated: false,
@@ -1600,18 +1600,18 @@
         // Calibrated 6-minute curve: 1-shot early drones -> tense mid -> thrilling late waves
         const lateBoost = mins > 3.5 ? Math.pow(mins - 3.5, 1.35) * 0.55 : 0;
         const endlessBoost = G.endless ? Math.max(0, mins - 6.0) * 1.05 : 0;
-        const hpScale = (0.85 + mins * 0.42 + lateBoost + endlessBoost) * d.hpMult;
-        const spdScale = d.spdMult * (0.88 + Math.min(0.28, mins * 0.045));
-        const dmgScale = d.dmgMult * (0.8 + Math.min(0.6, mins * 0.095));
+        const hpScale = (1.0 + mins * 0.44 + lateBoost + endlessBoost) * d.hpMult;
+        const spdScale = d.spdMult * (0.96 + Math.min(0.26, mins * 0.042));
+        const dmgScale = d.dmgMult * (0.9 + Math.min(0.55, mins * 0.09));
 
         if (!type) {
           const r = Math.random();
-          if (mins > 4.3 && r < 0.11) type = 'shielder';
-          else if (mins > 3.6 && r < 0.22) type = 'golem';
-          else if (mins > 3.0 && r < 0.33) type = 'splitter';
-          else if (mins > 2.4 && r < 0.44) type = 'bomber';
-          else if (mins > 1.75 && r < 0.55) type = 'shooter';
-          else if (mins > 0.85 && r < 0.74) type = 'stalker';
+          if (mins > 4.0 && r < 0.12) type = 'shielder';
+          else if (mins > 3.2 && r < 0.23) type = 'golem';
+          else if (mins > 2.5 && r < 0.34) type = 'splitter';
+          else if (mins > 1.55 && r < 0.46) type = 'bomber';
+          else if (mins > 1.05 && r < 0.58) type = 'shooter';
+          else if (mins > 0.45 && r < 0.78) type = 'stalker';
           else type = 'drone';
         }
 
@@ -1619,9 +1619,9 @@
         if (type === 'drone') {
           G.enemies.push({
             ...base, type, x, y, r: 12,
-            hp: Math.round(12 * hpScale), maxHp: Math.round(12 * hpScale),
-            speed: (66 + Math.min(36, mins * 11)) * spdScale,
-            dmg: Math.round(6 * dmgScale), xp: 2, color: '#22d3ee'
+            hp: Math.round(16 * hpScale), maxHp: Math.round(16 * hpScale),
+            speed: (80 + Math.min(38, mins * 11)) * spdScale,
+            dmg: Math.round(8 * dmgScale), xp: 2, color: '#22d3ee'
           });
         } else if (type === 'mini_swarm') {
           G.enemies.push({
@@ -1633,9 +1633,9 @@
         } else if (type === 'stalker') {
           G.enemies.push({
             ...base, type, x, y, r: 13,
-            hp: Math.round(22 * hpScale), maxHp: Math.round(22 * hpScale),
-            speed: (96 + Math.min(38, mins * 12)) * spdScale,
-            dmg: Math.round(9 * dmgScale), xp: 4, color: '#fb7185'
+            hp: Math.round(28 * hpScale), maxHp: Math.round(28 * hpScale),
+            speed: (108 + Math.min(38, mins * 11)) * spdScale,
+            dmg: Math.round(11 * dmgScale), xp: 4, color: '#fb7185'
           });
         } else if (type === 'shooter') {
           G.enemies.push({
@@ -1794,7 +1794,7 @@
 
           if (e.isElite) {
             G.pickups.push({ x: e.x + 14, y: e.y, kind: Math.random() < 0.55 ? 'magnet' : 'chest', r: 13 });
-          } else if (Math.random() < 0.045) {
+          } else if (Math.random() < 0.03) {
             G.pickups.push({ x: e.x, y: e.y, kind: 'heart', r: 10 });
           }
         }
@@ -2019,7 +2019,7 @@
         const p = G.player;
 
         G.time += dt;
-        if (p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 1.2 * dt);
+        if (p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 0.5 * dt);
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 32);
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
         if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
@@ -2051,17 +2051,17 @@
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Spawning enemies: smooth 6-minute gradual ramp
+        // Spawning enemies: lively from 0:00 -> smooth 6-minute ramp
         const minsNow = G.time / 60;
-        const maxEnemies = Math.round((G.endless ? 210 : minsNow < 2 ? 60 : minsNow < 4 ? 110 : 165) * G.diff.maxMult);
+        const maxEnemies = Math.round((G.endless ? 210 : minsNow < 1.5 ? 85 : minsNow < 3.5 ? 125 : 170) * G.diff.maxMult);
         G.spawnTimer -= dt;
         if (G.spawnTimer <= 0 && G.enemies.length < maxEnemies) {
-          const baseBatch = minsNow < 1.5 ? 2 : minsNow < 3.2 ? 3 : minsNow < 4.8 ? 5 : 6;
+          const baseBatch = minsNow < 1.0 ? 3 : minsNow < 2.5 ? 4 : minsNow < 4.2 ? 5 : 6;
           const batch = Math.max(1, Math.round(baseBatch * G.diff.spawnMult));
           for (let i = 0; i < batch; i++) spawnEnemy();
-          const baseDelay = minsNow < 1.5 ? 1.15 : minsNow < 3.0 ? 0.85 : minsNow < 4.5 ? 0.58 : 0.36;
-          const bossSlow = G.boss ? 1.6 : 1.0;
-          G.spawnTimer = Math.max(0.22, (baseDelay * bossSlow) / G.diff.spawnMult);
+          const baseDelay = minsNow < 1.0 ? 0.74 : minsNow < 2.5 ? 0.62 : minsNow < 4.2 ? 0.48 : 0.34;
+          const bossSlow = G.boss ? 1.45 : 1.0;
+          G.spawnTimer = Math.max(0.2, (baseDelay * bossSlow) / G.diff.spawnMult);
         }
 
         // Swarm Ring: 1:25 first, then every 65s (50s after 4m)
@@ -2426,7 +2426,7 @@
             if (p.xp >= p.nextXp) {
               p.xp -= p.nextXp;
               p.lv += 1;
-              p.hp = Math.min(p.maxHp, p.hp + 8);
+              p.hp = Math.min(p.maxHp, p.hp + 5);
               p.nextXp = Math.round(8 + p.lv * 4.5 + Math.pow(p.lv, 1.25) * 1.1);
               syncHud();
               showLevelUpModal();
