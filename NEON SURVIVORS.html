@@ -735,8 +735,8 @@
           color: '#38bdf8',
           weapon: 'pulse',
           sub: '유도 펄스 · 밸런스',
-          hp: 100,
-          speed: 195
+          hp: 120,
+          speed: 205
         },
         {
           id: 'blade',
@@ -745,8 +745,8 @@
           color: '#f472b6',
           weapon: 'orbit',
           sub: '궤도 칼날 · 체력↑',
-          hp: 120,
-          speed: 188
+          hp: 145,
+          speed: 198
         },
         {
           id: 'mage',
@@ -755,97 +755,48 @@
           color: '#c084fc',
           weapon: 'lightning',
           sub: '체인 번개 · 이속↑',
-          hp: 90,
-          speed: 212
+          hp: 110,
+          speed: 220
         }
       ];
 
       const WEAPONS = {
-        pulse: {
-          id: 'pulse',
-          name: '유도 펄스',
-          icon: '🔫',
-          color: '#38bdf8',
-          maxLv: 5,
-          desc: [
-            '가장 가까운 적에게 플라즈마 탄환 발사',
-            '발사 수 +1, 공격력 +25%',
-            '관통력 +1, 연사 속도 증가',
-            '발사 수 +1, 탄속·공격력 대폭 증가',
-            '최종 강화: 4연발 고속 관통 펄스'
-          ]
-        },
-        orbit: {
-          id: 'orbit',
-          name: '궤도 칼날',
-          icon: '🌀',
-          color: '#f472b6',
-          maxLv: 5,
-          desc: [
-            '주위를 회전하며 닿는 적을 베는 칼날 생성',
-            '칼날 +1, 회전 속도 증가',
-            '회전 반경 확대, 공격력 +30%',
-            '칼날 +1, 넉백 강화',
-            '최종 강화: 5중 고속 네온 톱날'
-          ]
-        },
-        lightning: {
-          id: 'lightning',
-          name: '체인 라이트닝',
-          icon: '⚡',
-          color: '#c084fc',
-          maxLv: 5,
-          desc: [
-            '주변 적에게 낙뢰 후 인접한 적에게 연쇄 감전',
-            '연쇄 대상 +2, 공격력 +25%',
-            '쿨타임 단축, 번개 폭 증가',
-            '연쇄 대상 +2, 공격력 +35%',
-            '최종 강화: 광역 고압 썬더 스톰'
-          ]
-        },
-        nova: {
-          id: 'nova',
-          name: '프로스트 노바',
-          icon: '❄️',
-          color: '#67e8f9',
-          maxLv: 5,
-          desc: [
-            '주기적으로 빙결 충격파를 방출해 피해 + 둔화',
-            '폭발 반경 +25%, 공격력 증가',
-            '쿨타임 단축, 둔화 시간 증가',
-            '폭발 반경 +25%, 공격력 +40%',
-            '최종 강화: 초대형 절대영도 파동'
-          ]
-        },
-        boomerang: {
-          id: 'boomerang',
-          name: '보이드 낫',
-          icon: '🌙',
-          color: '#facc15',
-          maxLv: 5,
-          desc: [
-            '밀집한 적을 향해 관통 후 되돌아오는 낫 투척',
-            '투척 수 +1, 공격력 +25%',
-            '낫 크기 확대, 사거리 증가',
-            '투척 수 +1, 쿨타임 단축',
-            '최종 강화: 3중 거대 회전 낫'
-          ]
-        },
-        trail: {
-          id: 'trail',
-          name: '플라즈마 장판',
-          icon: '🔥',
-          color: '#fb923c',
-          maxLv: 5,
-          desc: [
-            '적 무리 아래 지속 피해 네온 용암 지대 생성',
-            '장판 크기 +25%, 공격력 증가',
-            '생성 개수 +1, 지속 시간 증가',
-            '공격력 +40%, 쿨타임 단축',
-            '최종 강화: 3중 초고온 플라즈마 지대'
-          ]
-        }
+        pulse: { id: 'pulse', name: '유도 펄스', icon: '🔫', color: '#38bdf8', maxLv: 8, intro: '가장 가까운 적에게 플라즈마 탄환 발사' },
+        orbit: { id: 'orbit', name: '궤도 칼날', icon: '🌀', color: '#f472b6', maxLv: 8, intro: '주위를 회전하며 닿는 적을 베는 칼날 생성' },
+        lightning: { id: 'lightning', name: '체인 라이트닝', icon: '⚡', color: '#c084fc', maxLv: 8, intro: '주변 적에게 낙뢰 후 인접한 적에게 연쇄 감전' },
+        nova: { id: 'nova', name: '프로스트 노바', icon: '❄️', color: '#67e8f9', maxLv: 8, intro: '주기적으로 빙결 충격파를 방출해 피해 + 둔화' },
+        boomerang: { id: 'boomerang', name: '보이드 낫', icon: '🌙', color: '#facc15', maxLv: 8, intro: '적을 관통 후 되돌아오는 회전 낫 투척' },
+        trail: { id: 'trail', name: '플라즈마 장판', icon: '🔥', color: '#fb923c', maxLv: 8, intro: '적 무리 아래 지속 피해 네온 용암 지대 생성' }
       };
+
+      function getWeaponUpgradeDesc(w, nextLv) {
+        if (nextLv === 1) return w.intro;
+        if (w.id === 'pulse') {
+          if (nextLv === 3 || nextLv === 6 || nextLv === 8) return '발사 수 +1, 공격력 +10%';
+          if (nextLv === 4 || nextLv === 7) return '관통력 +1, 공격력 +10%';
+          return '공격력 +10%, 연사 속도 증가';
+        }
+        if (w.id === 'orbit') {
+          if (nextLv === 3 || nextLv === 5 || nextLv === 7) return '회전 칼날 +1, 공격력 +10%';
+          return '공격력 +10%, 회전 속도·반경 증가';
+        }
+        if (w.id === 'lightning') {
+          if (nextLv % 2 === 0) return '연쇄 대상 +1, 공격력 +10%';
+          return '공격력 +10%, 쿨타임 단축';
+        }
+        if (w.id === 'nova') {
+          return '공격력 +10%, 빙결 반경·둔화 강화';
+        }
+        if (w.id === 'boomerang') {
+          if (nextLv === 3 || nextLv === 6) return '투척 낫 +1, 공격력 +10%';
+          return '공격력 +10%, 낫 크기·연사 강화';
+        }
+        if (w.id === 'trail') {
+          if (nextLv === 3 || nextLv === 6) return '용암 지대 +1, 공격력 +10%';
+          return '공격력 +10%, 장판 범위·지속시간 증가';
+        }
+        return '공격력 +10%';
+      }
 
       const PASSIVES = {
         magnet: {
@@ -853,32 +804,32 @@
           name: '자석 코어',
           icon: '🧲',
           color: '#4ade80',
-          maxLv: 4,
-          desc: '경험치 보석 흡수 반경 +45%'
+          maxLv: 6,
+          desc: '경험치 보석 흡수 반경 +22%'
         },
         might: {
           id: 'might',
           name: '오버클럭',
           icon: '💥',
           color: '#fb7185',
-          maxLv: 4,
-          desc: '모든 무기 공격력 +20%'
+          maxLv: 6,
+          desc: '모든 무기 공격력 +8%'
         },
         haste: {
           id: 'haste',
           name: '가속 모듈',
           icon: '⏱️',
           color: '#38bdf8',
-          maxLv: 4,
-          desc: '모든 무기 쿨타임 -12%'
+          maxLv: 6,
+          desc: '모든 무기 쿨타임 -7%'
         },
         vital: {
           id: 'vital',
           name: '나노 아머',
           icon: '❤️',
           color: '#f472b6',
-          maxLv: 4,
-          desc: '최대 체력 +25, 즉시 체력 35 회복, 이속 +8%'
+          maxLv: 6,
+          desc: '최대 체력 +15, 체력 20 회복, 이속 +4%'
         }
       };
 
@@ -917,17 +868,17 @@
       // 4. Core Game Engine State
       // ============================================================
       const DIFFICULTIES = [
-        { id: 'normal', name: '보통', sub: '적 체력 1.0x', hpMult: 1.0, spdMult: 1.0, dmgMult: 1.0, spawnMult: 1.0, maxMult: 1.0 },
-        { id: 'hard', name: '하드 🔥', sub: '추천 · 압박↑', hpMult: 1.45, spdMult: 1.15, dmgMult: 1.3, spawnMult: 1.35, maxMult: 1.3 },
-        { id: 'hell', name: '지옥 💀', sub: '탄막·물량 극한', hpMult: 2.0, spdMult: 1.28, dmgMult: 1.65, spawnMult: 1.75, maxMult: 1.6 }
+        { id: 'normal', name: '보통', sub: '추천 · 6분 완만성장', hpMult: 1.0, spdMult: 1.0, dmgMult: 1.0, spawnMult: 1.0, maxMult: 1.0 },
+        { id: 'hard', name: '하드 🔥', sub: '적 체력·물량↑', hpMult: 1.3, spdMult: 1.06, dmgMult: 1.2, spawnMult: 1.18, maxMult: 1.2 },
+        { id: 'hell', name: '지옥 💀', sub: '극한 도전', hpMult: 1.65, spdMult: 1.14, dmgMult: 1.45, spawnMult: 1.38, maxMult: 1.4 }
       ];
       const BOSS_SCHEDULE = [
-        { time: 60, id: 'hydra', name: 'CYBER HYDRA', hp: 1400, r: 36, speed: 68, dmg: 22, color: '#10b981', final: false },
-        { time: 120, id: 'reaper', name: 'PHANTOM REAPER', hp: 2300, r: 34, speed: 92, dmg: 26, color: '#a855f7', final: false },
-        { time: 180, id: 'overlord', name: 'OMEGA OVERLORD', hp: 3800, r: 44, speed: 78, dmg: 30, color: '#f43f5e', final: true }
+        { time: 120, id: 'hydra', name: 'CYBER HYDRA', hp: 950, r: 36, speed: 56, dmg: 11, color: '#10b981', final: false },
+        { time: 240, id: 'reaper', name: 'PHANTOM REAPER', hp: 2100, r: 34, speed: 76, dmg: 15, color: '#a855f7', final: false },
+        { time: 360, id: 'overlord', name: 'OMEGA OVERLORD', hp: 4200, r: 44, speed: 72, dmg: 20, color: '#f43f5e', final: true }
       ];
       let selectedHeroId = 'gunner';
-      let selectedDiffId = 'hard';
+      let selectedDiffId = 'normal';
       let G = null; // Active run state
       let rafId = null;
       let lastTs = 0;
@@ -1001,10 +952,10 @@
           bolts: [],
           novas: [],
           spawnTimer: 0,
-          ringTimer: 32,
-          eliteTimer: 38,
+          ringTimer: 85,
+          eliteTimer: 70,
           nextBossIdx: 0,
-          endlessBossTimer: 60,
+          endlessBossTimer: 90,
           bossDefeated: false,
           boss: null,
           pendingChoices: []
@@ -1205,7 +1156,7 @@
                   tag: 'button',
                   type: 'button',
                   class: 'btn-primary',
-                  text: '전투 시작 (보스 3연전 · 3분)',
+                  text: '전투 시작 (6분 서바이벌 · 보스 3연전)',
                   event: {
                     click: () => {
                       AudioFX.unlock();
@@ -1238,7 +1189,7 @@
               color: w.color,
               curLv: lv,
               nextLv: lv + 1,
-              desc: w.desc[lv]
+              desc: getWeaponUpgradeDesc(w, lv + 1)
             });
           }
         }
@@ -1272,7 +1223,7 @@
             color: '#4ade80',
             curLv: 0,
             nextLv: 1,
-            desc: '체력 50 회복 + 공격력 +10% 영구 증가'
+            desc: '체력 25 회복 + 공격력 +5% 영구 증가'
           });
         }
         return picked;
@@ -1286,17 +1237,17 @@
           if (!(choice.id in G.damageByWeapon)) G.damageByWeapon[choice.id] = 0;
         } else if (choice.kind === 'passive') {
           G.passives[choice.id] = choice.nextLv;
-          if (choice.id === 'magnet') p.magnetR = Math.round(p.magnetR * 1.45);
-          if (choice.id === 'might') p.might += 0.2;
-          if (choice.id === 'haste') p.cdMult *= 0.88;
+          if (choice.id === 'magnet') p.magnetR = Math.round(p.magnetR * 1.22);
+          if (choice.id === 'might') p.might += 0.08;
+          if (choice.id === 'haste') p.cdMult *= 0.93;
           if (choice.id === 'vital') {
-            p.maxHp += 25;
-            p.hp = Math.min(p.maxHp, p.hp + 35);
-            p.speed = Math.round(p.speed * 1.08);
+            p.maxHp += 15;
+            p.hp = Math.min(p.maxHp, p.hp + 20);
+            p.speed = Math.round(p.speed * 1.04);
           }
         } else if (choice.kind === 'heal') {
-          p.hp = Math.min(p.maxHp, p.hp + 50);
-          p.might += 0.1;
+          p.hp = Math.min(p.maxHp, p.hp + 30);
+          p.might += 0.06;
         }
         syncWeaponBar();
         closeModal();
@@ -1605,7 +1556,7 @@
         closeModal();
         syncWeaponBar();
         syncHud();
-        showToast(G.hero.name + ' [' + G.diff.name + '] 출격! 1분마다 보스가 등장합니다.');
+        showToast(G.hero.name + ' [' + G.diff.name + '] 출격! 2분마다 보스가 등장합니다.');
         lastTs = performance.now();
       }
 
@@ -1646,18 +1597,21 @@
 
         const mins = G.time / 60;
         const d = G.diff;
-        const hpScale = (1 + mins * 0.72 + (G.endless ? (mins - 3) * 0.85 : 0)) * d.hpMult;
-        const spdScale = d.spdMult;
-        const dmgScale = d.dmgMult;
+        // Calibrated 6-minute curve: 1-shot early drones -> tense mid -> thrilling late waves
+        const lateBoost = mins > 3.5 ? Math.pow(mins - 3.5, 1.35) * 0.55 : 0;
+        const endlessBoost = G.endless ? Math.max(0, mins - 6.0) * 1.05 : 0;
+        const hpScale = (0.85 + mins * 0.42 + lateBoost + endlessBoost) * d.hpMult;
+        const spdScale = d.spdMult * (0.88 + Math.min(0.28, mins * 0.045));
+        const dmgScale = d.dmgMult * (0.8 + Math.min(0.6, mins * 0.095));
 
         if (!type) {
           const r = Math.random();
-          if (mins > 1.5 && r < 0.11) type = 'shielder';
-          else if (mins > 1.1 && r < 0.22) type = 'golem';
-          else if (mins > 0.85 && r < 0.34) type = 'splitter';
-          else if (mins > 0.55 && r < 0.48) type = 'bomber';
-          else if (mins > 0.3 && r < 0.62) type = 'shooter';
-          else if (mins > 0.15 && r < 0.78) type = 'stalker';
+          if (mins > 4.3 && r < 0.11) type = 'shielder';
+          else if (mins > 3.6 && r < 0.22) type = 'golem';
+          else if (mins > 3.0 && r < 0.33) type = 'splitter';
+          else if (mins > 2.4 && r < 0.44) type = 'bomber';
+          else if (mins > 1.75 && r < 0.55) type = 'shooter';
+          else if (mins > 0.85 && r < 0.74) type = 'stalker';
           else type = 'drone';
         }
 
@@ -1665,70 +1619,70 @@
         if (type === 'drone') {
           G.enemies.push({
             ...base, type, x, y, r: 12,
-            hp: Math.round(22 * hpScale), maxHp: Math.round(22 * hpScale),
-            speed: (88 + Math.min(48, mins * 15)) * spdScale,
-            dmg: Math.round(10 * dmgScale), xp: 2, color: '#22d3ee'
+            hp: Math.round(12 * hpScale), maxHp: Math.round(12 * hpScale),
+            speed: (66 + Math.min(36, mins * 11)) * spdScale,
+            dmg: Math.round(6 * dmgScale), xp: 2, color: '#22d3ee'
           });
         } else if (type === 'mini_swarm') {
           G.enemies.push({
             ...base, type, x, y, r: 9,
-            hp: Math.round(14 * hpScale), maxHp: Math.round(14 * hpScale),
-            speed: (132 + Math.min(40, mins * 12)) * spdScale,
-            dmg: Math.round(8 * dmgScale), xp: 1, color: '#e879f9'
+            hp: Math.round(10 * hpScale), maxHp: Math.round(10 * hpScale),
+            speed: (102 + Math.min(30, mins * 9)) * spdScale,
+            dmg: Math.round(6 * dmgScale), xp: 1, color: '#e879f9'
           });
         } else if (type === 'stalker') {
           G.enemies.push({
             ...base, type, x, y, r: 13,
-            hp: Math.round(34 * hpScale), maxHp: Math.round(34 * hpScale),
-            speed: (126 + Math.min(50, mins * 16)) * spdScale,
-            dmg: Math.round(14 * dmgScale), xp: 4, color: '#fb7185'
+            hp: Math.round(22 * hpScale), maxHp: Math.round(22 * hpScale),
+            speed: (96 + Math.min(38, mins * 12)) * spdScale,
+            dmg: Math.round(9 * dmgScale), xp: 4, color: '#fb7185'
           });
         } else if (type === 'shooter') {
           G.enemies.push({
             ...base, type, x, y, r: 14,
-            hp: Math.round(38 * hpScale), maxHp: Math.round(38 * hpScale),
-            speed: (80 + Math.min(28, mins * 8)) * spdScale,
-            dmg: Math.round(13 * dmgScale), xp: 5, color: '#fb923c',
-            shotCd: 1.3 + Math.random() * 1.1
+            hp: Math.round(26 * hpScale), maxHp: Math.round(26 * hpScale),
+            speed: (68 + Math.min(22, mins * 7)) * spdScale,
+            dmg: Math.round(8 * dmgScale), xp: 5, color: '#fb923c',
+            shotCd: 1.8 + Math.random() * 1.2
           });
         } else if (type === 'bomber') {
           G.enemies.push({
             ...base, type, x, y, r: 14,
-            hp: Math.round(36 * hpScale), maxHp: Math.round(36 * hpScale),
-            speed: (116 + Math.min(40, mins * 12)) * spdScale,
-            dmg: Math.round(24 * dmgScale), xp: 6, color: '#facc15',
-            fuse: 0, maxFuse: 0.72, blastR: 72
+            hp: Math.round(24 * hpScale), maxHp: Math.round(24 * hpScale),
+            speed: (92 + Math.min(30, mins * 10)) * spdScale,
+            dmg: Math.round(14 * dmgScale), xp: 6, color: '#facc15',
+            fuse: 0, maxFuse: 1.05, blastR: 66
           });
         } else if (type === 'splitter') {
           G.enemies.push({
             ...base, type, x, y, r: 17,
-            hp: Math.round(68 * hpScale), maxHp: Math.round(68 * hpScale),
-            speed: (78 + Math.min(26, mins * 8)) * spdScale,
-            dmg: Math.round(15 * dmgScale), xp: 7, color: '#c084fc'
+            hp: Math.round(48 * hpScale), maxHp: Math.round(48 * hpScale),
+            speed: (68 + Math.min(22, mins * 7)) * spdScale,
+            dmg: Math.round(10 * dmgScale), xp: 7, color: '#c084fc'
           });
         } else if (type === 'shielder') {
           G.enemies.push({
             ...base, type, x, y, r: 19,
-            hp: Math.round(145 * hpScale), maxHp: Math.round(145 * hpScale),
-            speed: (68 + Math.min(24, mins * 7)) * spdScale,
-            dmg: Math.round(18 * dmgScale), xp: 11, color: '#38bdf8',
-            kbResist: 0.15
+            hp: Math.round(98 * hpScale), maxHp: Math.round(98 * hpScale),
+            speed: (60 + Math.min(20, mins * 6)) * spdScale,
+            dmg: Math.round(13 * dmgScale), xp: 11, color: '#38bdf8',
+            kbResist: 0.25
           });
         } else if (type === 'golem') {
           G.enemies.push({
             ...base, type, x, y, r: 22,
-            hp: Math.round(120 * hpScale), maxHp: Math.round(120 * hpScale),
-            speed: (58 + Math.min(24, mins * 7)) * spdScale,
-            dmg: Math.round(20 * dmgScale), xp: 10, color: '#a855f7',
-            kbResist: 0.3
+            hp: Math.round(82 * hpScale), maxHp: Math.round(82 * hpScale),
+            speed: (52 + Math.min(18, mins * 6)) * spdScale,
+            dmg: Math.round(14 * dmgScale), xp: 10, color: '#a855f7',
+            kbResist: 0.35
           });
         } else if (type === 'elite') {
           G.enemies.push({
             ...base, type, x, y, r: 26,
-            hp: Math.round(360 * hpScale), maxHp: Math.round(360 * hpScale),
-            speed: (92 + Math.min(28, mins * 8)) * spdScale,
-            dmg: Math.round(22 * dmgScale), xp: 30, color: '#facc15',
-            isElite: true, kbResist: 0.25, shotCd: 2.2
+            hp: Math.round(210 * hpScale), maxHp: Math.round(210 * hpScale),
+            speed: (78 + Math.min(22, mins * 7)) * spdScale,
+            dmg: Math.round(14 * dmgScale), xp: 30, color: '#facc15',
+            isElite: true, kbResist: 0.3, shotCd: 2.8
           });
           showToast('⚠️ 엘리트 골든 나이트 출현! 처치 시 보급 상자');
         }
@@ -1736,9 +1690,10 @@
 
       function spawnSwarmRing() {
         const p = G.player;
-        const count = Math.round(14 * G.diff.spawnMult);
-        const radius = 340;
-        const kind = G.time > 90 ? 'stalker' : 'drone';
+        const baseCnt = G.time < 180 ? 10 : G.time < 300 ? 14 : 19;
+        const count = Math.round(baseCnt * G.diff.spawnMult);
+        const radius = 370;
+        const kind = G.time > 240 ? 'stalker' : 'drone';
         for (let i = 0; i < count; i++) {
           const a = (Math.PI * 2 * i) / count;
           spawnEnemy(kind, { x: p.x + Math.cos(a) * radius, y: p.y + Math.sin(a) * radius });
@@ -1839,7 +1794,7 @@
 
           if (e.isElite) {
             G.pickups.push({ x: e.x + 14, y: e.y, kind: Math.random() < 0.55 ? 'magnet' : 'chest', r: 13 });
-          } else if (Math.random() < 0.015) {
+          } else if (Math.random() < 0.045) {
             G.pickups.push({ x: e.x, y: e.y, kind: 'heart', r: 10 });
           }
         }
@@ -1867,28 +1822,28 @@
         const p = G.player;
         const cdM = p.cdMult;
 
-        // 1. Pulse Bolt
+        // 1. Pulse Bolt (+10% dmg/lv, extra shots at Lv.3/6/8, pierce at Lv.4/7)
         if (G.weapons.pulse) {
           const lv = G.weapons.pulse;
           G.weaponCd.pulse -= dt;
           if (G.weaponCd.pulse <= 0) {
             const target = findNearestEnemy(560);
             if (target) {
-              const count = lv === 1 ? 1 : lv <= 3 ? 2 : lv === 4 ? 3 : 4;
-              const pierce = lv >= 3 ? (lv >= 5 ? 3 : 2) : 1;
-              const dmg = 16 + lv * 6;
+              const count = lv >= 8 ? 4 : lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
+              const pierce = lv >= 7 ? 3 : lv >= 4 ? 2 : 1;
+              const dmg = Math.round(20 * Math.pow(1.10, lv - 1));
               const baseAngle = Math.atan2(target.y - p.y, target.x - p.x);
               for (let i = 0; i < count; i++) {
                 const spread = (i - (count - 1) / 2) * 0.14;
                 const a = baseAngle + spread;
-                const spd = 460 + lv * 28;
+                const spd = 470 + (lv - 1) * 16;
                 G.projectiles.push({
                   kind: 'pulse',
                   x: p.x,
                   y: p.y,
                   vx: Math.cos(a) * spd,
                   vy: Math.sin(a) * spd,
-                  r: 5 + (lv >= 4 ? 1.5 : 0),
+                  r: 5 + (lv >= 5 ? 1.5 : 0),
                   dmg,
                   pierce,
                   life: 1.4,
@@ -1897,20 +1852,20 @@
                 });
               }
               AudioFX.shoot();
-              G.weaponCd.pulse = Math.max(0.28, (0.72 - lv * 0.08) * cdM);
+              G.weaponCd.pulse = Math.max(0.3, (0.64 - (lv - 1) * 0.04) * cdM);
             } else {
               G.weaponCd.pulse = 0.15;
             }
           }
         }
 
-        // 2. Orbit Blades (continuous)
+        // 2. Orbit Blades (+10% dmg/lv, +1 blade at Lv.3/5/7)
         if (G.weapons.orbit) {
           const lv = G.weapons.orbit;
-          const count = lv === 1 ? 2 : lv === 2 ? 3 : lv <= 4 ? 4 : 5;
-          const radius = 58 + lv * 10;
-          const rotSpd = 2.8 + lv * 0.45;
-          const dmg = 14 + lv * 5;
+          const count = lv >= 7 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
+          const radius = 62 + (lv - 1) * 5;
+          const rotSpd = 3.0 + (lv - 1) * 0.25;
+          const dmg = Math.round(18 * Math.pow(1.10, lv - 1));
           G.orbitAngle += rotSpd * dt;
 
           for (let i = 0; i < count; i++) {
@@ -1925,7 +1880,7 @@
               const rr = e.r + 13;
               if (dx * dx + dy * dy <= rr * rr) {
                 const d = Math.hypot(e.x - p.x, e.y - p.y) || 1;
-                const kb = lv >= 4 ? 16 : 9;
+                const kb = lv >= 5 ? 14 : 10;
                 damageEnemy(e, dmg, 'orbit', ((e.x - p.x) / d) * kb, ((e.y - p.y) / d) * kb);
                 e.hitCd = 0.24;
               }
@@ -1933,15 +1888,15 @@
           }
         }
 
-        // 3. Chain Lightning
+        // 3. Chain Lightning (+10% dmg/lv, +1 chain every 2 levels)
         if (G.weapons.lightning) {
           const lv = G.weapons.lightning;
           G.weaponCd.lightning -= dt;
           if (G.weaponCd.lightning <= 0) {
-            const first = findNearestEnemy(440);
+            const first = findNearestEnemy(450);
             if (first) {
-              const chains = 2 + lv * 2;
-              const dmg = 24 + lv * 9;
+              const chains = 3 + Math.floor(lv * 0.75);
+              const dmg = Math.round(28 * Math.pow(1.10, lv - 1));
               const visited = new Set();
               let cur = first;
               let prevX = p.x;
@@ -1954,7 +1909,7 @@
                 prevY = cur.y;
                 // Find next nearest unvisited enemy
                 let next = null;
-                let bestD2 = 175 * 175;
+                let bestD2 = 185 * 185;
                 for (let j = 0; j < G.enemies.length; j++) {
                   const cand = G.enemies[j];
                   if (cand.hp <= 0 || visited.has(cand)) continue;
@@ -1969,20 +1924,20 @@
                 cur = next;
               }
               AudioFX.lightning();
-              G.weaponCd.lightning = Math.max(0.65, (1.85 - lv * 0.2) * cdM);
+              G.weaponCd.lightning = Math.max(0.7, (1.58 - (lv - 1) * 0.11) * cdM);
             } else {
               G.weaponCd.lightning = 0.2;
             }
           }
         }
 
-        // 4. Frost Nova
+        // 4. Frost Nova (+10% dmg/lv)
         if (G.weapons.nova) {
           const lv = G.weapons.nova;
           G.weaponCd.nova -= dt;
           if (G.weaponCd.nova <= 0) {
-            const radius = 115 + lv * 28;
-            const dmg = 20 + lv * 10;
+            const radius = 115 + (lv - 1) * 14;
+            const dmg = Math.round(24 * Math.pow(1.10, lv - 1));
             G.novas.push({ x: p.x, y: p.y, r: 10, maxR: radius, life: 0.35, maxLife: 0.35 });
             for (let j = 0; j < G.enemies.length; j++) {
               const e = G.enemies[j];
@@ -1990,36 +1945,36 @@
               const dx = e.x - p.x;
               const dy = e.y - p.y;
               if (dx * dx + dy * dy <= (radius + e.r) * (radius + e.r)) {
-                e.slow = Math.max(e.slow, 1.8 + lv * 0.35);
+                e.slow = Math.max(e.slow, 1.8 + (lv - 1) * 0.2);
                 const d = Math.hypot(dx, dy) || 1;
-                damageEnemy(e, dmg, 'nova', (dx / d) * 14, (dy / d) * 14);
+                damageEnemy(e, dmg, 'nova', (dx / d) * 15, (dy / d) * 15);
               }
             }
             AudioFX.nova();
-            G.weaponCd.nova = Math.max(1.4, (3.2 - lv * 0.3) * cdM);
+            G.weaponCd.nova = Math.max(1.45, (2.8 - (lv - 1) * 0.17) * cdM);
           }
         }
 
-        // 5. Void Boomerang
+        // 5. Void Boomerang (+10% dmg/lv, +1 scythe at Lv.3/6)
         if (G.weapons.boomerang) {
           const lv = G.weapons.boomerang;
           G.weaponCd.boomerang -= dt;
           if (G.weaponCd.boomerang <= 0) {
             const target = findNearestEnemy(500);
-            const count = lv === 1 ? 1 : lv <= 3 ? 2 : 3;
+            const count = lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
             const baseA = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.facingY, p.facingX);
-            const dmg = 22 + lv * 8;
+            const dmg = Math.round(24 * Math.pow(1.10, lv - 1));
             for (let i = 0; i < count; i++) {
               const a = baseA + (i - (count - 1) / 2) * 0.35;
               G.projectiles.push({
                 kind: 'boomerang',
                 x: p.x,
                 y: p.y,
-                vx: Math.cos(a) * 380,
-                vy: Math.sin(a) * 380,
+                vx: Math.cos(a) * 390,
+                vy: Math.sin(a) * 390,
                 ax: -Math.cos(a) * 430,
                 ay: -Math.sin(a) * 430,
-                r: 13 + lv * 2,
+                r: 14 + Math.floor(lv * 0.8),
                 dmg,
                 pierce: 99,
                 life: 1.9,
@@ -2029,18 +1984,18 @@
               });
             }
             AudioFX.shoot();
-            G.weaponCd.boomerang = Math.max(0.85, (2.1 - lv * 0.2) * cdM);
+            G.weaponCd.boomerang = Math.max(0.9, (1.85 - (lv - 1) * 0.12) * cdM);
           }
         }
 
-        // 6. Plasma Trail Zones
+        // 6. Plasma Trail Zones (+10% dmg/lv, +1 zone at Lv.3/6)
         if (G.weapons.trail) {
           const lv = G.weapons.trail;
           G.weaponCd.trail -= dt;
           if (G.weaponCd.trail <= 0) {
-            const count = lv <= 2 ? 1 : lv <= 4 ? 2 : 3;
-            const radius = 44 + lv * 10;
-            const dmg = 9 + lv * 4;
+            const count = lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
+            const radius = 48 + (lv - 1) * 5;
+            const dmg = Math.round(11 * Math.pow(1.10, lv - 1));
             for (let i = 0; i < count; i++) {
               const e = G.enemies.length ? G.enemies[Math.floor(Math.random() * G.enemies.length)] : null;
               const zx = e && Math.hypot(e.x - p.x, e.y - p.y) < 360 ? e.x : p.x + (Math.random() - 0.5) * 160;
@@ -2050,11 +2005,11 @@
                 y: zy,
                 r: radius,
                 dmg,
-                life: 3.2 + lv * 0.45,
+                life: 3.2 + (lv - 1) * 0.25,
                 tick: 0
               });
             }
-            G.weaponCd.trail = Math.max(1.2, (2.6 - lv * 0.22) * cdM);
+            G.weaponCd.trail = Math.max(1.2, (2.35 - (lv - 1) * 0.14) * cdM);
           }
         }
       }
@@ -2064,6 +2019,7 @@
         const p = G.player;
 
         G.time += dt;
+        if (p.hp > 0 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 1.2 * dt);
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 32);
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
         if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
@@ -2095,31 +2051,34 @@
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Spawning enemies (tighter, more intense waves)
-        const maxEnemies = Math.round((G.endless ? 190 : 135) * G.diff.maxMult);
+        // Spawning enemies: smooth 6-minute gradual ramp
+        const minsNow = G.time / 60;
+        const maxEnemies = Math.round((G.endless ? 210 : minsNow < 2 ? 60 : minsNow < 4 ? 110 : 165) * G.diff.maxMult);
         G.spawnTimer -= dt;
         if (G.spawnTimer <= 0 && G.enemies.length < maxEnemies) {
-          const mins = G.time / 60;
-          const batch = Math.round((mins > 2 ? 5 : mins > 1 ? 4 : 3) * G.diff.spawnMult);
+          const baseBatch = minsNow < 1.5 ? 2 : minsNow < 3.2 ? 3 : minsNow < 4.8 ? 5 : 6;
+          const batch = Math.max(1, Math.round(baseBatch * G.diff.spawnMult));
           for (let i = 0; i < batch; i++) spawnEnemy();
-          G.spawnTimer = Math.max(0.18, (0.82 - mins * 0.19) / G.diff.spawnMult);
+          const baseDelay = minsNow < 1.5 ? 1.15 : minsNow < 3.0 ? 0.85 : minsNow < 4.5 ? 0.58 : 0.36;
+          const bossSlow = G.boss ? 1.6 : 1.0;
+          G.spawnTimer = Math.max(0.22, (baseDelay * bossSlow) / G.diff.spawnMult);
         }
 
-        // Swarm Ring every 35s
+        // Swarm Ring: 1:25 first, then every 65s (50s after 4m)
         G.ringTimer -= dt;
         if (G.ringTimer <= 0) {
           spawnSwarmRing();
-          G.ringTimer = 35;
+          G.ringTimer = minsNow >= 4 ? 50 : 65;
         }
 
-        // Elite every 42s
+        // Elite every 65s
         G.eliteTimer -= dt;
         if (G.eliteTimer <= 0) {
           spawnEnemy('elite');
-          G.eliteTimer = 42;
+          G.eliteTimer = 65;
         }
 
-        // Scheduled 3 Boss Rush (1:00 Hydra, 2:00 Reaper, 3:00 Overlord) + Endless Boss Cycle
+        // Scheduled 3 Boss Rush (2:00 Hydra, 4:00 Reaper, 6:00 Overlord) + Endless Boss Cycle
         if (!G.boss) {
           if (G.nextBossIdx < BOSS_SCHEDULE.length) {
             const spec = BOSS_SCHEDULE[G.nextBossIdx];
@@ -2131,9 +2090,9 @@
             G.endlessBossTimer -= dt;
             if (G.endlessBossTimer <= 0) {
               const spec = BOSS_SCHEDULE[Math.floor(Math.random() * BOSS_SCHEDULE.length)];
-              const eScale = 1.4 + (G.time - 180) / 120;
+              const eScale = 1.35 + (G.time - 360) / 180;
               spawnBossBySpec(spec, eScale);
-              G.endlessBossTimer = 55;
+              G.endlessBossTimer = 85;
             }
           }
         }
@@ -2253,13 +2212,13 @@
           if (e.type === 'shooter') {
             e.shotCd -= dt;
             if (e.shotCd <= 0 && dist < 440) {
-              const spd = 225 * G.diff.spdMult;
+              const spd = 175 * G.diff.spdMult;
               G.enemyBullets.push({
                 x: e.x, y: e.y,
                 vx: (dx / dist) * spd, vy: (dy / dist) * spd,
                 r: 5.5, dmg: e.dmg, life: 2.8, color: '#fb923c'
               });
-              e.shotCd = Math.max(1.35, 2.3 / G.diff.spdMult);
+              e.shotCd = Math.max(1.9, 2.9 / G.diff.spdMult);
             }
           }
 
@@ -2317,8 +2276,8 @@
                   const a = baseA + (k - (cnt - 1) / 2) * 0.22;
                   G.enemyBullets.push({
                     x: e.x, y: e.y,
-                    vx: Math.cos(a) * 225, vy: Math.sin(a) * 225,
-                    r: 7, dmg: Math.round(15 * G.diff.dmgMult), life: 3.4, color: '#34d399'
+                    vx: Math.cos(a) * 170, vy: Math.sin(a) * 170,
+                    r: 7, dmg: Math.round(10 * G.diff.dmgMult), life: 3.4, color: '#34d399'
                   });
                 }
                 e.shotTimer = enraged ? 1.5 : 2.1;
@@ -2340,8 +2299,8 @@
                   const a = off + (Math.PI * 2 * k) / cnt;
                   G.enemyBullets.push({
                     x: e.x, y: e.y,
-                    vx: Math.cos(a) * 240, vy: Math.sin(a) * 240,
-                    r: 6.5, dmg: Math.round(17 * G.diff.dmgMult), life: 3.2, color: '#c084fc'
+                    vx: Math.cos(a) * 185, vy: Math.sin(a) * 185,
+                    r: 6.5, dmg: Math.round(12 * G.diff.dmgMult), life: 3.2, color: '#c084fc'
                   });
                 }
                 e.shotTimer = enraged ? 1.7 : 2.3;
@@ -2371,8 +2330,8 @@
                   const a = offset + (Math.PI * 2 * k) / bullets;
                   G.enemyBullets.push({
                     x: e.x, y: e.y,
-                    vx: Math.cos(a) * 230, vy: Math.sin(a) * 230,
-                    r: 7.5, dmg: Math.round(18 * G.diff.dmgMult), life: 3.8, color: '#fb7185'
+                    vx: Math.cos(a) * 185, vy: Math.sin(a) * 185,
+                    r: 7.5, dmg: Math.round(14 * G.diff.dmgMult), life: 3.8, color: '#fb7185'
                   });
                 }
                 e.shotTimer = enraged ? 1.55 : 2.15;
@@ -2432,7 +2391,7 @@
           // Player contact damage
           if (dist < e.r + p.r - 2 && p.invuln <= 0) {
             p.hp -= e.dmg;
-            p.invuln = 0.38;
+            p.invuln = 0.65;
             p.hitFlash = 0.22;
             G.shake = 9;
             AudioFX.hurt();
@@ -2467,7 +2426,8 @@
             if (p.xp >= p.nextXp) {
               p.xp -= p.nextXp;
               p.lv += 1;
-              p.nextXp = Math.round(10 + p.lv * 7 + Math.pow(p.lv, 1.38) * 2.2);
+              p.hp = Math.min(p.maxHp, p.hp + 8);
+              p.nextXp = Math.round(8 + p.lv * 4.5 + Math.pow(p.lv, 1.25) * 1.1);
               syncHud();
               showLevelUpModal();
               return;
@@ -3455,8 +3415,8 @@
         // Orbit Blades
         if (G.weapons.orbit) {
           const lv = G.weapons.orbit;
-          const count = lv === 1 ? 2 : lv === 2 ? 3 : lv <= 4 ? 4 : 5;
-          const radius = 58 + lv * 10;
+          const count = lv >= 7 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
+          const radius = 62 + (lv - 1) * 5;
           for (let i = 0; i < count; i++) {
             const a = G.orbitAngle + (Math.PI * 2 * i) / count;
             const bx = p.x + Math.cos(a) * radius;
